@@ -1,4 +1,3 @@
-import { SafeAreaView } from "react-native-safe-area-context";
 import {
   ScrollView,
   StyleSheet,
@@ -6,33 +5,42 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 
 const BREAKPOINTS = {
   tablet: 768,
+  largeTablet: 1024
 };
 
 const featureCards = [
   {
     title: "Dashboard",
     description: "Ringkasan singkat performa bisnis Anda.",
+    icon: "view-dashboard-outline",
   },
   {
     title: "Calendar",
     description: "Atur jadwal meeting dan to-do secara terstruktur.",
+    icon: "calendar-month-outline",
   },
   {
     title: "Tasks",
     description: "Lacak progres tugas tim secara real-time.",
+    icon: "check-circle-outline",
   },
   {
     title: "Messages",
     description: "Komunikasi cepat antar anggota tim.",
+    icon: "message-text-outline",
   },
 ];
 
 export default function HomeScreen() {
-  const { width } = useWindowDimensions();
-  const isTablet = width >= BREAKPOINTS.tablet;
+  const { width, height } = useWindowDimensions();
+  const isTablet = width >= BREAKPOINTS.tablet && width < BREAKPOINTS.largeTablet;
+  const isLargeTablet = width >= BREAKPOINTS.largeTablet;
+  const isLandscape = width > height;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -40,10 +48,17 @@ export default function HomeScreen() {
         contentContainerStyle={[
           styles.container,
           isTablet ? styles.containerTablet : styles.containerMobile,
+          isLandscape && styles.containerLandscape,
         ]}
       >
-        <View style={[styles.hero, isTablet ? styles.heroTablet : styles.heroMobile]}>
-          <Text style={styles.overline}>{isTablet ? "Tablet" : "Mobile"} View</Text>
+        <View style={[
+          styles.hero,
+          isTablet ? styles.heroTablet : styles.heroMobile,
+          isLandscape && styles.heroLandscape,
+        ]}>
+          <Text style={styles.overline}>
+            {isTablet ? "Tablet" : "Mobile"} View - {isLandscape ? "Landscape" : "Portrait"}
+          </Text>
           <Text style={styles.title}>Dashboard Responsive</Text>
           <Text style={styles.subtitle}>
             Contoh layout yang otomatis menyesuaikan tampilan tablet & ponsel.
@@ -54,6 +69,7 @@ export default function HomeScreen() {
           style={[
             styles.cardGrid,
             isTablet ? styles.cardGridTablet : styles.cardGridMobile,
+            isLandscape && styles.cardGridLandscape,
           ]}
         >
           {featureCards.map((card) => (
@@ -61,9 +77,18 @@ export default function HomeScreen() {
               key={card.title}
               style={[
                 styles.card,
-                isTablet ? styles.cardTablet : styles.cardMobile,
+                isLargeTablet
+                  ? styles.cardLargeTablet
+                  : isTablet ? styles.cardTablet : styles.cardMobile,
+                isLandscape && styles.cardLandscape,
               ]}
             >
+              <Icon
+                name={card.icon}
+                size={isLargeTablet ? 48 : isTablet ? 40 : 32}
+                color="#8AB4FF"
+                style={{ marginBottom: 12 }}
+              />
               <Text style={styles.cardTitle}>{card.title}</Text>
               <Text style={styles.cardDesc}>{card.description}</Text>
             </View>
@@ -75,6 +100,27 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+    containerLandscape: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      justifyContent: "center",
+    },
+    heroLandscape: {
+      flex: 1,
+      marginRight: 24,
+    },
+    cardGridLandscape: {
+      flex: 2,
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 24,
+      justifyContent: "flex-start",
+    },
+    cardLandscape: {
+      minWidth: 220,
+      maxWidth: 320,
+      flexBasis: "40%",
+    },
   safeArea: {
     flex: 1,
     backgroundColor: "#0B1120",
@@ -149,6 +195,9 @@ const styles = StyleSheet.create({
   cardTablet: {
     width: "48%",
   },
+  cardLargeTablet: {
+    width: "30%",
+  },
   cardTitle: {
     color: "#FFFFFF",
     fontSize: 18,
@@ -160,4 +209,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
   },
+
 });
